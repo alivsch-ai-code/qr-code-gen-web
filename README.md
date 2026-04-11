@@ -1,20 +1,62 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# QR Pro - Der moderne QR-Code Generator
 
-# Run and deploy your AI Studio app
+QR Pro ist eine leistungsstarke, datenschutzfreundliche Webanwendung zur Erstellung professioneller QR-Codes. Passen Sie das Design an Ihre Marke an, fügen Sie Logos hinzu und exportieren Sie in höchster Qualität – alles direkt in Ihrem Browser.
 
-This contains everything you need to run your app locally.
+![QR Pro Preview](https://picsum.photos/seed/qrcode-generator/1200/600)
 
-View your app in AI Studio: https://ai.studio/apps/3179bee6-aa22-40dd-9ae3-67feaf89d2a9
+## ✨ Hauptmerkmale
 
-## Run Locally
+- **Vielseitige Inhalte**: Erstellen Sie QR-Codes für URLs, Freitext, WLAN-Zugangsdaten und digitale Visitenkarten (vCard).
+- **Individuelles Design**: 
+  - Wählen Sie aus verschiedenen Mustern (Punkte, Quadrate, abgerundet).
+  - Passen Sie die Ecken-Formen separat an.
+  - Nutzen Sie einfarbige Töne oder moderne **Farbverläufe (Gradients)**.
+- **Branding**: Laden Sie Ihr eigenes Logo hoch, passen Sie die Größe an und entfernen Sie automatisch den Hintergrund hinter dem Logo für maximale Lesbarkeit.
+- **Echtzeit-Vorschau**: Jede Änderung wird sofort visualisiert.
+- **Profi-Export**: Download in **PNG, JPEG oder SVG** mit einer Auflösung von bis zu 3000px.
 
-**Prerequisites:**  Node.js
+## 🔒 Datenschutz & DSGVO
 
+Datenschutz steht bei uns an erster Stelle:
+- **Client-Side Generation**: Alle QR-Codes werden lokal in Ihrem Browser generiert. Ihre Daten (URLs, Texte, Logos) verlassen niemals Ihren Computer.
+- **Keine Speicherung**: Wir speichern keine der von Ihnen eingegebenen Informationen auf unseren Servern.
+- **Transparenz**: Wir nutzen lediglich Google Analytics zur anonymisierten statistischen Auswertung.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## 🛠 Technologie-Stack
+
+- **Framework**: [React](https://reactjs.org/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **Komponenten**: [shadcn/ui](https://ui.shadcn.com/)
+- **Animationen**: [motion](https://motion.dev/)
+- **QR-Engine**: [qr-code-styling](https://github.com/kozakdenys/qr-code-styling)
+
+## 🚀 Installation & Lokaler Start
+
+Um das Projekt lokal auszuführen, folgen Sie diesen Schritten:
+
+1. **Abhängigkeiten installieren**:
+   ```bash
+   npm install
+   ```
+
+2. **Entwicklungsserver starten**:
+   ```bash
+   npm run dev
+   ```
+
+3. **Produktions-Build erstellen**:
+   ```bash
+   npm run build
+   ```
+
+## 📸 Screenshots
+
+### Design-Optionen
+![Design Options](https://picsum.photos/seed/ui-design/800/400)
+
+### Logo-Integration
+![Logo Integration](https://picsum.photos/seed/branding/800/400)
+
+---
+
+Entwickelt mit ❤️ für moderne Web-Standards.
