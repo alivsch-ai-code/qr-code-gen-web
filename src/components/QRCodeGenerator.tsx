@@ -20,6 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Download, Upload, Link, Type, Wifi, User, Palette, Layout, ImageIcon, Settings2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { cn } from '@/lib/utils';
 
 const INITIAL_OPTIONS: Options = {
   width: 300,
@@ -45,7 +46,8 @@ const INITIAL_OPTIONS: Options = {
   },
   backgroundOptions: {
     color: '#ffffff',
-  },
+    type: 'square',
+  } as any,
   cornersSquareOptions: {
     color: '#000000',
     type: 'extra-rounded' as CornerSquareType
@@ -60,6 +62,8 @@ export default function QRCodeGenerator() {
   const [options, setOptions] = useState<Options>(INITIAL_OPTIONS);
   const [fileExtension, setFileExtension] = useState<'png' | 'jpeg' | 'svg'>('png');
   const [downloadSize, setDownloadSize] = useState(1000);
+  const [imageSize, setImageSize] = useState(0.4);
+  const [imageMargin, setImageMargin] = useState(5);
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [cookiesAccepted, setCookiesAccepted] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -89,81 +93,61 @@ export default function QRCodeGenerator() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Initialize GA if already accepted
   useEffect(() => {
-    if (cookiesAccepted && typeof window !== 'undefined' && (window as any).gtag) {
-      const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID;
-      if (measurementId) {
-        (window as any).gtag('consent', 'update', {
-          'analytics_storage': 'granted'
-        });
-        (window as any).gtag('config', measurementId);
-      }
-    }
-  }, [cookiesAccepted]);
+    if (options.imageOptions?.imageSize !== undefined) setImageSize(options.imageOptions.imageSize);
+    if (options.imageOptions?.margin !== undefined) setImageMargin(options.imageOptions.margin);
+  }, [options.imageOptions?.imageSize, options.imageOptions?.margin]);
 
   useEffect(() => {
-    // Initialize QR Code
-    qrCode.current = new QRCodeStyling(options);
-    if (qrRef.current) {
-      qrRef.current.innerHTML = ''; // Clear container
+    // Initialize QR Codes if not already done
+    if (!qrCode.current && qrRef.current) {
+      qrCode.current = new QRCodeStyling(options);
+      qrRef.current.innerHTML = '';
       qrCode.current.append(qrRef.current);
     }
 
-    // Initialize Mini QR Code
-    miniQrCode.current = new QRCodeStyling({
-      ...options,
-      width: 150,
-      height: 150,
-    });
-    if (miniQrRef.current) {
+    if (!miniQrCode.current && miniQrRef.current) {
+      miniQrCode.current = new QRCodeStyling({
+        ...options,
+        width: 150,
+        height: 150,
+      });
       miniQrRef.current.innerHTML = '';
       miniQrCode.current.append(miniQrRef.current);
     }
+
+    // Debounce the update to keep the UI responsive
+    if (updateTimeoutRef.current) clearTimeout(updateTimeoutRef.current);
     
-    // Cleanup
+    updateTimeoutRef.current = setTimeout(() => {
+      if (qrCode.current) {
+        qrCode.current.update(options);
+      }
+      if (miniQrCode.current) {
+        miniQrCode.current.update({
+          ...options,
+          width: 150,
+          height: 150,
+        });
+      }
+    }, 16);
+
+    return () => {
+      if (updateTimeoutRef.current) clearTimeout(updateTimeoutRef.current);
+    };
+  }, [options]);
+
+  // Separate effect for initial mount cleanup
+  useEffect(() => {
     return () => {
       if (qrRef.current) qrRef.current.innerHTML = '';
       if (miniQrRef.current) miniQrRef.current.innerHTML = '';
-      if (updateTimeoutRef.current) clearTimeout(updateTimeoutRef.current);
     };
   }, []);
-
-  useEffect(() => {
-    if (qrCode.current) {
-      // Debounce the update to keep the UI responsive, especially for sliders
-      if (updateTimeoutRef.current) clearTimeout(updateTimeoutRef.current);
-      
-      updateTimeoutRef.current = setTimeout(() => {
-        if (qrCode.current) {
-          qrCode.current.update(options);
-        }
-        if (miniQrCode.current) {
-          miniQrCode.current.update({
-            ...options,
-            width: 150,
-            height: 150,
-          });
-        }
-      }, 16); // ~1 frame delay
-    }
-  }, [options]);
 
   const acceptCookies = () => {
     setCookiesAccepted(true);
     localStorage.setItem('qr_pro_cookies', 'true');
-    
-    // Initialize Google Analytics
-    if (typeof window !== 'undefined' && (window as any).gtag) {
-      const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID;
-      if (measurementId) {
-        (window as any).gtag('consent', 'update', {
-          'analytics_storage': 'granted'
-        });
-        (window as any).gtag('config', measurementId);
-        console.log('Google Analytics initialized with ID:', measurementId);
-      }
-    }
   };
 
   const [wifiData, setWifiData] = useState({ ssid: '', password: '', encryption: 'WPA' });
@@ -213,10 +197,12 @@ export default function QRCodeGenerator() {
       }
       
       const [parent, child] = keys;
+      const parentObj = (prev[parent as keyof Options] || {}) as any;
+      
       return {
         ...prev,
         [parent]: {
-          ...(prev[parent as keyof Options] as object),
+          ...parentObj,
           [child]: value
         }
       };
@@ -562,6 +548,22 @@ export default function QRCodeGenerator() {
                         </div>
 
                         <div className="space-y-3">
+                          <Label>Hintergrund-Stil</Label>
+                          <Select 
+                            value={(options.backgroundOptions as any)?.type || 'square'} 
+                            onValueChange={(v) => handleOptionChange('backgroundOptions.type', v)}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="square">Vollflächig (Standard)</SelectItem>
+                              <SelectItem value="dots">Punkte</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="space-y-3">
                           <Label>Ecken-Rahmen-Farbe</Label>
                           <div className="flex gap-3 items-center">
                             <div 
@@ -668,28 +670,34 @@ export default function QRCodeGenerator() {
                           <div className="space-y-3">
                             <div className="flex justify-between">
                               <Label>Logo-Größe</Label>
-                              <span className="text-xs font-mono text-slate-500">{Math.round((options.imageOptions?.imageSize || 0.4) * 100)}%</span>
+                              <span className="text-xs font-mono text-slate-500">{Math.round(imageSize * 100)}%</span>
                             </div>
                             <Slider 
-                              value={[options.imageOptions?.imageSize || 0.4]} 
+                              value={[imageSize]} 
                               min={0.1} 
                               max={0.5} 
                               step={0.01}
-                              onValueChange={(vals) => handleOptionChange('imageOptions.imageSize', vals[0])}
+                              onValueChange={(vals) => {
+                                setImageSize(vals[0]);
+                                handleOptionChange('imageOptions.imageSize', vals[0]);
+                              }}
                             />
                           </div>
 
                           <div className="space-y-3">
                             <div className="flex justify-between">
                               <Label>Logo-Abstand (Padding)</Label>
-                              <span className="text-xs font-mono text-slate-500">{options.imageOptions?.margin || 0}px</span>
+                              <span className="text-xs font-mono text-slate-500">{imageMargin}px</span>
                             </div>
                             <Slider 
-                              value={[options.imageOptions?.margin || 0]} 
+                              value={[imageMargin]} 
                               min={0} 
                               max={20} 
                               step={1}
-                              onValueChange={(vals) => handleOptionChange('imageOptions.margin', vals[0])}
+                              onValueChange={(vals) => {
+                                setImageMargin(vals[0]);
+                                handleOptionChange('imageOptions.margin', vals[0]);
+                              }}
                             />
                             <p className="text-[10px] text-slate-400">Erzeugt einen sauberen weißen Rahmen um Ihr Foto.</p>
                           </div>
@@ -748,19 +756,19 @@ export default function QRCodeGenerator() {
                         </Select>
                       </div>
 
-                      <div className="space-y-3">
-                        <div className="flex justify-between">
-                          <Label>Export-Auflösung</Label>
-                          <span className="text-xs font-mono text-slate-500">{downloadSize}x{downloadSize}px</span>
-                        </div>
-                        <Slider 
-                          value={[downloadSize]} 
-                          min={500} 
-                          max={3000} 
-                          step={100}
-                          onValueChange={(vals) => setDownloadSize(vals[0])}
-                        />
-                      </div>
+                          <div className="space-y-3">
+                            <div className="flex justify-between">
+                              <Label>Export-Auflösung</Label>
+                              <span className="text-xs font-mono text-slate-500">{downloadSize}x{downloadSize}px</span>
+                            </div>
+                            <Slider 
+                              value={[downloadSize]} 
+                              min={500} 
+                              max={3000} 
+                              step={100}
+                              onValueChange={(vals) => setDownloadSize(vals[0])}
+                            />
+                          </div>
                     </div>
                   </AccordionContent>
                 </Card>
@@ -772,16 +780,34 @@ export default function QRCodeGenerator() {
           <div className="lg:col-span-5">
             <div className="sticky top-8 space-y-6">
               <Card className="border-none shadow-2xl shadow-slate-300/50 overflow-hidden bg-white">
-                <CardHeader className="text-center border-b border-slate-50">
+                <CardHeader className="text-center border-b border-slate-50 relative">
                   <CardTitle className="text-xl">Live-Vorschau</CardTitle>
                   <CardDescription>Ihre Änderungen werden sofort übernommen.</CardDescription>
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="absolute right-4 top-4 text-slate-400 hover:text-primary transition-colors"
+                    onClick={() => {
+                      if (qrCode.current) qrCode.current.update(options);
+                      if (miniQrCode.current) miniQrCode.current.update({...options, width: 150, height: 150});
+                    }}
+                    title="Vorschau aktualisieren"
+                  >
+                    <Settings2 className="w-4 h-4" />
+                  </Button>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center justify-center p-8 md:p-12">
                   <div className="relative group">
                     <div className="absolute -inset-4 bg-gradient-to-tr from-primary/10 to-transparent rounded-3xl blur-2xl opacity-50 group-hover:opacity-100 transition-opacity duration-500" />
                     <div 
                       ref={qrRef} 
-                      className="relative bg-white p-4 rounded-2xl shadow-inner border border-slate-100"
+                      className={cn(
+                        "relative p-4 rounded-2xl shadow-inner border border-slate-100 transition-all duration-300",
+                        (options.backgroundOptions as any)?.type === 'dots' 
+                          ? "bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px]" 
+                          : "bg-white"
+                      )}
+                      style={{ backgroundColor: (options.backgroundOptions as any)?.type === 'dots' ? undefined : options.backgroundOptions?.color }}
                     />
                   </div>
                   
