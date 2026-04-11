@@ -25,6 +25,7 @@ QR Pro ist eine leistungsstarke, datenschutzfreundliche Webanwendung zur Erstell
 - **Client-seitige Generierung**: QR-Codes entstehen im Browser. URLs, Texte und Bilder werden von dieser Anwendung nicht an einen eigenen Backend-Server gesendet.
 - **Keine Speicherung** Ihrer QR-Inhalte durch die App-Logik.
 - **Hinweis zur Oberfläche**: Der Cookie-Hinweis und die Datenschutzerklärung in der App sind auf **keine Analyse-Cookies durch QR Pro** ausgerichtet. Wenn Sie beim eigenen Hosting Tools wie Analytics einbinden, passen Sie Texte und Einwilligung entsprechend an. Im **Impressum**-Dialog finden Sie Platzhalter für Pflichtangaben.
+- **Sicherheit & DDoS**: Überblick und Hosting-Hinweise in [`docs/SECURITY.md`](docs/SECURITY.md) (CSP nur im Production-Build, `public/_headers` für CDNs wie Cloudflare/Netlify).
 
 ## 🛠 Technologie-Stack
 

@@ -1,0 +1,10 @@
+# Wird nach dist/ kopiert. Von GitHub Pages ignoriert — wirksam z. B. bei Cloudflare Pages, Netlify, Deno Deploy.
+# DDoS / WAF: bitte vor die Site einen CDN-Anbieter mit Schutz legen (siehe docs/SECURITY.md).
+
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
