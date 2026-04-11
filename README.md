@@ -1,4 +1,4 @@
-# QR Pro - Der moderne QR-Code Generator
+# QR Pro | Design Your Connection
 
 QR Pro ist eine leistungsstarke, datenschutzfreundliche Webanwendung zur Erstellung professioneller QR-Codes. Passen Sie das Design an Ihre Marke an, fügen Sie Logos hinzu und exportieren Sie in höchster Qualität – alles direkt in Ihrem Browser.
 
@@ -48,6 +48,18 @@ Um das Projekt lokal auszuführen, folgen Sie diesen Schritten:
    ```bash
    npm run build
    ```
+
+## 🌐 Deployment auf GitHub Pages
+
+Um die App auf GitHub Pages zu veröffentlichen, führen Sie folgende Schritte aus:
+
+1. **Repository-Name prüfen**: Stellen Sie sicher, dass in der `vite.config.ts` unter `base` der korrekte Name Ihres Repositories steht (aktuell: `/qr-code-gen-web/`).
+2. **Deployment ausführen**:
+   ```bash
+   npm run deploy
+   ```
+   Dieser Befehl baut die App automatisch (`npm run build`) und pusht den Inhalt des `dist`-Ordners in den `gh-pages` Branch Ihres Repositories.
+3. **GitHub Einstellungen**: Gehen Sie in Ihrem GitHub Repository auf **Settings > Pages** und stellen Sie sicher, dass als Quelle der Branch `gh-pages` ausgewählt ist.
 
 ## 📸 Screenshots
 
