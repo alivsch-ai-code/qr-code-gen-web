@@ -27,6 +27,12 @@ QR Pro ist eine leistungsstarke, datenschutzfreundliche Webanwendung zur Erstell
 - **Hinweis zur Oberfläche**: Der Cookie-Hinweis und die Datenschutzerklärung in der App sind auf **keine Analyse-Cookies durch QR Pro** ausgerichtet. Wenn Sie beim eigenen Hosting Tools wie Analytics einbinden, passen Sie Texte und Einwilligung entsprechend an. Im **Impressum**-Dialog finden Sie Platzhalter für Pflichtangaben.
 - **Sicherheit & DDoS**: Überblick und Hosting-Hinweise in [`docs/SECURITY.md`](docs/SECURITY.md) (CSP nur im Production-Build, `public/_headers` für CDNs wie Cloudflare/Netlify).
 
+## Lizenz & kommerzielle Nutzung
+
+- **Eigenes Projekt**: [MIT-Lizenz](LICENSE) — Urheberrecht im `LICENSE`-File bei Bedarf auf Ihre juristische Person anpassen.
+- **Drittanbieter**: Urheber- und Lizenzhinweise in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md); vollständige Produktions-Liste in [`docs/licenses-production.csv`](docs/licenses-production.csv) (Aktualisierung: `npm run licenses:report`).
+- Bibliotheken werden typischerweise **ohne Gewähr** bereitgestellt; **Haftung** für Fehler oder Schäden liegt bei Ihnen als Betreiber, soweit gesetzlich zulässig — siehe auch die Einleitung in `THIRD-PARTY-NOTICES.md`.
+
 ## 🛠 Technologie-Stack
 
 | Bereich | Technologie |

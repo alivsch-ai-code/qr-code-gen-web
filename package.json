@@ -1,8 +1,14 @@
 {
-  "name": "react-example",
+  "name": "qr-code-gen-web",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "QR Pro — markengerechte QR-Codes im Browser (Design, Logo, Export).",
+  "license": "MIT",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alivsch-ai-code/qr-code-gen-web.git"
+  },
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
@@ -14,7 +20,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "screenshots": "npx --yes playwright@1.50.1 screenshot --viewport-size=1440,900 --wait-for-timeout=2500 http://127.0.0.1:3000/ docs/screenshots/desktop-main.png && npx --yes playwright@1.50.1 screenshot --viewport-size=390,844 --wait-for-timeout=2500 http://127.0.0.1:3000/ docs/screenshots/mobile.png"
+    "screenshots": "npx --yes playwright@1.50.1 screenshot --viewport-size=1440,900 --wait-for-timeout=2500 http://127.0.0.1:3000/ docs/screenshots/desktop-main.png && npx --yes playwright@1.50.1 screenshot --viewport-size=390,844 --wait-for-timeout=2500 http://127.0.0.1:3000/ docs/screenshots/mobile.png",
+    "licenses:report": "npx --yes license-checker@25.0.1 --production --excludePrivatePackages --csv > docs/licenses-production.csv"
   },
   "dependencies": {
     "@base-ui/react": "^1.3.0",
