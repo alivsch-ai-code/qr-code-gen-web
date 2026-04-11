@@ -1,74 +1,113 @@
 # QR Pro | Design Your Connection
 
-QR Pro ist eine leistungsstarke, datenschutzfreundliche Webanwendung zur Erstellung professioneller QR-Codes. Passen Sie das Design an Ihre Marke an, fügen Sie Logos hinzu und exportieren Sie in höchster Qualität – alles direkt in Ihrem Browser.
+QR Pro ist eine leistungsstarke, datenschutzfreundliche Webanwendung zur Erstellung professioneller QR-Codes. Passen Sie das Design an Ihre Marke an, fügen Sie Logos hinzu und exportieren Sie in hoher Qualität – alles direkt in Ihrem Browser.
 
-![QR Pro Preview](https://picsum.photos/seed/qrcode-generator/1200/600)
+![QR Pro – Editor mit Live-Vorschau (Desktop, 1440×900)](docs/screenshots/desktop-main.png)
 
 ## ✨ Hauptmerkmale
 
-- **Vielseitige Inhalte**: Erstellen Sie QR-Codes für URLs, Freitext, WLAN-Zugangsdaten und digitale Visitenkarten (vCard).
-- **Individuelles Design**: 
-  - Wählen Sie aus verschiedenen Mustern (Punkte, Quadrate, abgerundet).
-  - Passen Sie die Ecken-Formen separat an.
-  - Nutzen Sie einfarbige Töne oder moderne **Farbverläufe (Gradients)**.
-- **Branding**: Laden Sie Ihr eigenes Logo hoch, passen Sie die Größe an und entfernen Sie automatisch den Hintergrund hinter dem Logo für maximale Lesbarkeit.
-- **Echtzeit-Vorschau**: Jede Änderung wird sofort visualisiert.
-- **Profi-Export**: Download in **PNG, JPEG oder SVG** mit einer Auflösung von bis zu 3000px.
+- **Vielseitige Inhalte**: QR-Codes für **Web-Links** (http/https, optional `mailto:`, `tel:`), **Freitext**, **WLAN** (WIFI-QR-String) und **digitale Visitenkarten** (vCard).
+- **Individuelles Design**:
+  - Muster (Punkte, Quadrate, abgerundet u. a.).
+  - Separate Stile für Ecken-Rahmen und Ecken-Punkte.
+  - Einfarbig oder **Farbverlauf (Gradient)**.
+- **Branding**: Logo oder Foto in der Mitte, Größe und Abstand per Regler, optional ausgeblendete Punkte unter dem Motiv.
+- **Validierung**: Eingaben werden clientseitig geprüft; der Download ist erst freigeschaltet, wenn der gewählte Inhaltstyp gültig ist.
+- **Echtzeit-Vorschau**: Änderungen werden sofort im QR-Code sichtbar (Desktop: feste Seitenleiste; mobil: kompakte Leiste unten).
+- **Profi-Export**: Download als **PNG, JPEG oder SVG**, Auflösung bis **3000 px** (einstellbar im Bereich Export).
+
+## 📱 Mobil
+
+![QR Pro – kompakte Vorschau und Download-Leiste (mobil)](docs/screenshots/mobile.png)
 
 ## 🔒 Datenschutz & DSGVO
 
-Datenschutz steht bei uns an erster Stelle:
-- **Client-Side Generation**: Alle QR-Codes werden lokal in Ihrem Browser generiert. Ihre Daten (URLs, Texte, Logos) verlassen niemals Ihren Computer.
-- **Keine Speicherung**: Wir speichern keine der von Ihnen eingegebenen Informationen auf unseren Servern.
-- **Transparenz**: Wir nutzen lediglich Google Analytics zur anonymisierten statistischen Auswertung.
+- **Client-seitige Generierung**: QR-Codes entstehen im Browser. URLs, Texte und Bilder werden von dieser Anwendung nicht an einen eigenen Backend-Server gesendet.
+- **Keine Speicherung** Ihrer QR-Inhalte durch die App-Logik.
+- **Hinweis zur Oberfläche**: Cookie-Banner und Datenschutztext erwähnen **Google Analytics**. In diesem Repository ist **kein Analytics-Skript** in `index.html` eingebunden; ob und wie Sie Messung einrichten, liegt an Ihrem Deployment. Passe bei Bedarf Texte und Banner an.
 
 ## 🛠 Technologie-Stack
 
-- **Framework**: [React](https://reactjs.org/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **Komponenten**: [shadcn/ui](https://ui.shadcn.com/)
-- **Animationen**: [motion](https://motion.dev/)
-- **QR-Engine**: [qr-code-styling](https://github.com/kozakdenys/qr-code-styling)
+| Bereich | Technologie |
+|--------|-------------|
+| Framework | [React](https://react.dev/) 19 |
+| Build | [Vite](https://vite.dev/) 6 |
+| Styling | [Tailwind CSS](https://tailwindcss.com/) 4 |
+| Komponenten | [shadcn/ui](https://ui.shadcn.com/) (auf [Base UI](https://base-ui.com/)) |
+| Animationen | [Motion](https://motion.dev/) |
+| QR-Engine | [qr-code-styling](https://github.com/kozakdenys/qr-code-styling) |
+| Tests | [Vitest](https://vitest.dev/) · [Testing Library](https://testing-library.com/react) |
 
-## 🚀 Installation & Lokaler Start
+## 🧪 Tests & Qualität
 
-Um das Projekt lokal auszuführen, folgen Sie diesen Schritten:
+```bash
+npm test              # einmaliger Lauf
+npm run test:watch    # Watch-Modus bei der Entwicklung
+npm run test:coverage # Abdeckungsbericht (Ordner coverage/)
+npm run lint          # TypeScript-Prüfung (tsc --noEmit)
+```
 
-1. **Abhängigkeiten installieren**:
-   ```bash
-   npm install
-   ```
+Die Unit-Tests decken die QR-Inhaltsvalidierung (`lib/qrContentValidation.ts`) ab (Links, WLAN-Payload, vCard, Grenzen für Freitext). Die App-Shell wird mit gemocktem Generator gerendert.
 
-2. **Entwicklungsserver starten**:
-   ```bash
-   npm run dev
-   ```
+**GitHub Actions:** Bei Push und Pull Request auf `main` oder `master` laufen Typcheck, Tests und Build ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
-3. **Produktions-Build erstellen**:
-   ```bash
-   npm run build
-   ```
+## 🚀 Installation & lokaler Start
 
-## 🌐 Deployment auf GitHub Pages
+```bash
+npm install
+npm run dev
+```
 
-Um die App auf GitHub Pages zu veröffentlichen, führen Sie folgende Schritte aus:
+Der Entwicklungsserver **läuft auf Port 3000** und ist unter [http://localhost:3000](http://localhost:3000) erreichbar (`--host=0.0.0.0` erlaubt Zugriff im LAN).
 
-1. **Repository-Name prüfen**: Stellen Sie sicher, dass in der `vite.config.ts` unter `base` der korrekte Name Ihres Repositories steht (aktuell: `/qr-code-gen-web/`).
-2. **Deployment ausführen**:
-   ```bash
-   npm run deploy
-   ```
-   Dieser Befehl baut die App automatisch (`npm run build`) und pusht den Inhalt des `dist`-Ordners in den `gh-pages` Branch Ihres Repositories.
-3. **GitHub Einstellungen**: Gehen Sie in Ihrem GitHub Repository auf **Settings > Pages** und stellen Sie sicher, dass als Quelle der Branch `gh-pages` ausgewählt ist.
+**Produktions-Build:**
 
-## 📸 Screenshots
+```bash
+npm run build
+npm run preview
+```
 
-### Design-Optionen
-![Design Options](https://picsum.photos/seed/ui-design/800/400)
+## 🌐 Deployment (z. B. GitHub Pages)
 
-### Logo-Integration
-![Logo Integration](https://picsum.photos/seed/branding/800/400)
+In [`vite.config.ts`](vite.config.ts) ist aktuell **`base: './'`** gesetzt (relative Pfade). Das eignet sich u. a. für:
+
+- GitHub Pages **Project Sites** (`https://<user>.github.io/<repo>/`), wenn Assets relativ aufgelöst werden sollen, und
+- einfaches Hosting aus dem `dist`-Ordner.
+
+Wenn Sie einen **festen Subpfad** nutzen (z. B. nur `https://<user>.github.io/qr-code-gen-web/`), setzen Sie dort stattdessen z. B.:
+
+```ts
+base: '/qr-code-gen-web/',
+```
+
+(Repository-Namen anpassen.)
+
+**Veröffentlichung mit `gh-pages`:**
+
+```bash
+npm run deploy
+```
+
+`predeploy` führt vorher `npm run build` aus; anschließend wird der Inhalt von `dist` in den Branch **`gh-pages`** geschrieben.
+
+Unter **Repository → Settings → Pages** die Quelle **Branch `gh-pages`** (Ordner `/` oder `root`) wählen.
+
+## 📸 Screenshots im Repository aktualisieren
+
+Die Bilder unter `docs/screenshots/` sind echte Aufnahmen der laufenden App. Zum Erneuern (Dev-Server muss laufen):
+
+```bash
+npm run dev
+```
+
+In einem zweiten Terminal:
+
+```bash
+npm run screenshots
+```
+
+Das Script nutzt **Playwright** (Chromium wird beim ersten Aufruf geladen) und schreibt `desktop-main.png` sowie `mobile.png`.
 
 ---
 
-Entwickelt mit ❤️ für moderne Web-Standards.
+Entwickelt mit Fokus auf klare UX, Barrierefreiheit der Steuerelemente und moderne Web-Standards.
