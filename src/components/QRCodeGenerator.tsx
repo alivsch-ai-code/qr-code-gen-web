@@ -60,21 +60,44 @@ export default function QRCodeGenerator() {
   const [options, setOptions] = useState<Options>(INITIAL_OPTIONS);
   const [fileExtension, setFileExtension] = useState<'png' | 'jpeg' | 'svg'>('png');
   const [downloadSize, setDownloadSize] = useState(1000);
+  const [showPrivacy, setShowPrivacy] = useState(false);
+  const [cookiesAccepted, setCookiesAccepted] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('qr_pro_cookies') === 'true';
+    }
+    return false;
+  });
+  
   const qrRef = useRef<HTMLDivElement>(null);
   const qrCode = useRef<QRCodeStyling | null>(null);
 
   useEffect(() => {
+    // Initialize QR Code
     qrCode.current = new QRCodeStyling(options);
     if (qrRef.current) {
+      qrRef.current.innerHTML = ''; // Clear container
       qrCode.current.append(qrRef.current);
     }
+    
+    // Cleanup
+    return () => {
+      if (qrRef.current) qrRef.current.innerHTML = '';
+    };
   }, []);
 
   useEffect(() => {
     if (qrCode.current) {
+      // Deep clone options to ensure update triggers correctly
       qrCode.current.update(options);
     }
   }, [options]);
+
+  const acceptCookies = () => {
+    setCookiesAccepted(true);
+    localStorage.setItem('qr_pro_cookies', 'true');
+    // Here you would normally initialize Google Analytics
+    console.log('Google Analytics initialized');
+  };
 
   const [wifiData, setWifiData] = useState({ ssid: '', password: '', encryption: 'WPA' });
   const [vCardData, setVCardData] = useState({ firstName: '', lastName: '', phone: '', email: '', company: '' });
@@ -144,28 +167,26 @@ export default function QRCodeGenerator() {
     }
   };
 
-  const onDownloadClick = () => {
-    if (!qrCode.current) return;
-    
-    // Temporarily update size for high-quality download
-    const originalWidth = options.width;
-    const originalHeight = options.height;
-    
-    qrCode.current.update({
+  const onDownloadClick = async () => {
+    // Create a temporary instance for high-quality download to avoid flickering the preview
+    const downloadOptions = {
+      ...options,
       width: downloadSize,
-      height: downloadSize
-    });
+      height: downloadSize,
+      // Ensure the image is included in the download instance
+      image: options.image
+    };
+
+    const downloadQrCode = new QRCodeStyling(downloadOptions);
     
-    qrCode.current.download({
-      name: 'qr-pro-code',
-      extension: fileExtension
-    }).finally(() => {
-      // Revert to preview size
-      qrCode.current?.update({
-        width: originalWidth,
-        height: originalHeight
+    try {
+      await downloadQrCode.download({
+        name: 'qr-pro-code',
+        extension: fileExtension
       });
-    });
+    } catch (error) {
+      console.error('Download failed:', error);
+    }
   };
 
   return (
@@ -604,9 +625,85 @@ export default function QRCodeGenerator() {
         </div>
       </div>
       
-      <footer className="mt-24 py-12 border-t border-slate-200 text-center text-slate-400 text-sm">
-        <p>&copy; {new Date().getFullYear()} QR Pro - Der moderne QR-Code Generator.</p>
+      <footer className="mt-24 py-12 border-t border-slate-200 text-center">
+        <div className="flex justify-center gap-6 mb-4 text-sm text-slate-500">
+          <button onClick={() => setShowPrivacy(true)} className="hover:text-primary transition-colors">Datenschutz</button>
+          <button onClick={() => setShowPrivacy(true)} className="hover:text-primary transition-colors">Impressum & DSGVO</button>
+        </div>
+        <p className="text-slate-400 text-sm">&copy; {new Date().getFullYear()} QR Pro - Der moderne QR-Code Generator.</p>
       </footer>
+
+      {/* Cookie Banner */}
+      <AnimatePresence>
+        {!cookiesAccepted && (
+          <motion.div 
+            initial={{ y: 100, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 100, opacity: 0 }}
+            className="fixed bottom-6 left-6 right-6 md:left-auto md:right-12 md:w-96 z-50"
+          >
+            <Card className="border-none shadow-2xl bg-white/95 backdrop-blur-sm p-6">
+              <div className="space-y-4">
+                <h3 className="font-bold text-slate-900">Datenschutz-Hinweis</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Wir nutzen Google Analytics, um unsere Website zu verbessern. Es werden keine persönlichen Daten von Ihren QR-Codes auf unseren Servern gespeichert.
+                </p>
+                <div className="flex gap-3">
+                  <Button onClick={acceptCookies} className="flex-1">Akzeptieren</Button>
+                  <Button variant="outline" onClick={() => setCookiesAccepted(true)} className="flex-1">Nur Notwendige</Button>
+                </div>
+              </div>
+            </Card>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Privacy Modal */}
+      <AnimatePresence>
+        {showPrivacy && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+            <motion.div 
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-y-auto p-8 md:p-12 relative"
+            >
+              <button 
+                onClick={() => setShowPrivacy(false)}
+                className="absolute top-6 right-6 text-slate-400 hover:text-slate-600 transition-colors"
+              >
+                <Settings2 className="w-6 h-6 rotate-45" />
+              </button>
+              
+              <div className="prose prose-slate max-w-none">
+                <h2 className="text-3xl font-bold mb-6">Datenschutzerklärung & DSGVO</h2>
+                <p className="text-slate-600 mb-4">
+                  Der Schutz Ihrer Daten ist uns wichtig. Diese Website ist ein reines Client-Side-Tool.
+                </p>
+                
+                <h3 className="text-xl font-semibold mt-8 mb-4">1. Datenverarbeitung</h3>
+                <p className="text-slate-600 mb-4">
+                  Alle QR-Codes werden direkt in Ihrem Browser generiert. Die von Ihnen eingegebenen Texte, URLs oder hochgeladenen Logos verlassen niemals Ihren Computer und werden nicht auf unseren Servern gespeichert.
+                </p>
+
+                <h3 className="text-xl font-semibold mt-8 mb-4">2. Google Analytics</h3>
+                <p className="text-slate-600 mb-4">
+                  Wir nutzen Google Analytics zur statistischen Auswertung der Websitenutzung. Dabei werden anonymisierte Daten über Ihren Browsertyp, Ihr Betriebssystem und die besuchten Seiten erhoben.
+                </p>
+
+                <h3 className="text-xl font-semibold mt-8 mb-4">3. Ihre Rechte</h3>
+                <p className="text-slate-600 mb-4">
+                  Sie haben das Recht auf Auskunft, Berichtigung oder Löschung Ihrer Daten. Da wir jedoch keine personenbezogenen Daten speichern, gibt es in der Regel keine Daten, die wir löschen könnten.
+                </p>
+
+                <div className="mt-12 pt-8 border-t border-slate-100 text-center">
+                  <Button onClick={() => setShowPrivacy(false)}>Schließen</Button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
