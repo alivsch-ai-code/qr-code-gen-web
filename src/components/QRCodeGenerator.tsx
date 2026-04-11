@@ -71,6 +71,19 @@ export default function QRCodeGenerator() {
   const qrRef = useRef<HTMLDivElement>(null);
   const qrCode = useRef<QRCodeStyling | null>(null);
 
+  // Initialize GA if already accepted
+  useEffect(() => {
+    if (cookiesAccepted && typeof window !== 'undefined' && (window as any).gtag) {
+      const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID;
+      if (measurementId) {
+        (window as any).gtag('consent', 'update', {
+          'analytics_storage': 'granted'
+        });
+        (window as any).gtag('config', measurementId);
+      }
+    }
+  }, [cookiesAccepted]);
+
   useEffect(() => {
     // Initialize QR Code
     qrCode.current = new QRCodeStyling(options);
@@ -95,8 +108,18 @@ export default function QRCodeGenerator() {
   const acceptCookies = () => {
     setCookiesAccepted(true);
     localStorage.setItem('qr_pro_cookies', 'true');
-    // Here you would normally initialize Google Analytics
-    console.log('Google Analytics initialized');
+    
+    // Initialize Google Analytics
+    if (typeof window !== 'undefined' && (window as any).gtag) {
+      const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID;
+      if (measurementId) {
+        (window as any).gtag('consent', 'update', {
+          'analytics_storage': 'granted'
+        });
+        (window as any).gtag('config', measurementId);
+        console.log('Google Analytics initialized with ID:', measurementId);
+      }
+    }
   };
 
   const [wifiData, setWifiData] = useState({ ssid: '', password: '', encryption: 'WPA' });
@@ -357,7 +380,7 @@ export default function QRCodeGenerator() {
                         </div>
 
                         <div className="space-y-3">
-                          <Label>Ecken-Stil</Label>
+                          <Label>Ecken-Rahmen-Stil</Label>
                           <Select 
                             value={options.cornersSquareOptions?.type} 
                             onValueChange={(v) => handleOptionChange('cornersSquareOptions.type', v)}
@@ -370,6 +393,22 @@ export default function QRCodeGenerator() {
                               <SelectItem value="dot">Punkt</SelectItem>
                               <SelectItem value="rounded">Abgerundet</SelectItem>
                               <SelectItem value="extra-rounded">Extra Abgerundet</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="space-y-3">
+                          <Label>Ecken-Punkt-Stil</Label>
+                          <Select 
+                            value={options.cornersDotOptions?.type} 
+                            onValueChange={(v) => handleOptionChange('cornersDotOptions.type', v)}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="square">Eckig</SelectItem>
+                              <SelectItem value="dot">Punkt</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
@@ -449,6 +488,50 @@ export default function QRCodeGenerator() {
                             <Input 
                               value={options.backgroundOptions?.color} 
                               onChange={(e) => handleOptionChange('backgroundOptions.color', e.target.value)}
+                              className="font-mono text-xs"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-3">
+                          <Label>Ecken-Rahmen-Farbe</Label>
+                          <div className="flex gap-3 items-center">
+                            <div 
+                              className="w-10 h-10 rounded-full border border-slate-200 shadow-sm overflow-hidden"
+                              style={{ backgroundColor: options.cornersSquareOptions?.color }}
+                            >
+                              <input 
+                                type="color" 
+                                className="opacity-0 w-full h-full cursor-pointer"
+                                value={options.cornersSquareOptions?.color}
+                                onChange={(e) => handleOptionChange('cornersSquareOptions.color', e.target.value)}
+                              />
+                            </div>
+                            <Input 
+                              value={options.cornersSquareOptions?.color} 
+                              onChange={(e) => handleOptionChange('cornersSquareOptions.color', e.target.value)}
+                              className="font-mono text-xs"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-3">
+                          <Label>Ecken-Punkt-Farbe</Label>
+                          <div className="flex gap-3 items-center">
+                            <div 
+                              className="w-10 h-10 rounded-full border border-slate-200 shadow-sm overflow-hidden"
+                              style={{ backgroundColor: options.cornersDotOptions?.color }}
+                            >
+                              <input 
+                                type="color" 
+                                className="opacity-0 w-full h-full cursor-pointer"
+                                value={options.cornersDotOptions?.color}
+                                onChange={(e) => handleOptionChange('cornersDotOptions.color', e.target.value)}
+                              />
+                            </div>
+                            <Input 
+                              value={options.cornersDotOptions?.color} 
+                              onChange={(e) => handleOptionChange('cornersDotOptions.color', e.target.value)}
                               className="font-mono text-xs"
                             />
                           </div>
