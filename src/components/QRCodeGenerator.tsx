@@ -43,6 +43,7 @@ import {
   buildVCardPayload,
   type ContentTab,
 } from '@/lib/qrContentValidation';
+import {ThirdPartyNoticesContent} from './ThirdPartyNoticesContent';
 
 /** Base UI Slider liefert je nach Modus `number` oder `number[]` — für unsere Ein-Wert-Slider immer eine Zahl. */
 function sliderNumber(value: number | readonly number[]): number {
@@ -98,7 +99,7 @@ export default function QRCodeGenerator() {
   const [downloadSize, setDownloadSize] = useState(1000);
   const [imageSize, setImageSize] = useState(0.4);
   const [imageMargin, setImageMargin] = useState(5);
-  const [legalModal, setLegalModal] = useState<null | 'datenschutz' | 'impressum'>(null);
+  const [legalModal, setLegalModal] = useState<null | 'datenschutz' | 'impressum' | 'thirdparty'>(null);
   const [cookiesAccepted, setCookiesAccepted] = useState(() => {
     if (typeof window !== 'undefined') {
       return localStorage.getItem('qr_pro_cookies') === 'true';
@@ -1267,6 +1268,13 @@ export default function QRCodeGenerator() {
           >
             Impressum
           </button>
+          <button
+            type="button"
+            onClick={() => setLegalModal('thirdparty')}
+            className="rounded-sm underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Drittanbieter &amp; Lizenzen
+          </button>
         </div>
         <p className="text-slate-400 text-sm">&copy; {new Date().getFullYear()} QR Pro - Der moderne QR-Code Generator.</p>
       </footer>
@@ -1307,7 +1315,7 @@ export default function QRCodeGenerator() {
         )}
       </AnimatePresence>
 
-      {/* Rechtliches: Datenschutz / Impressum */}
+      {/* Rechtliches: Datenschutz / Impressum / Drittanbieter */}
       <AnimatePresence>
         {legalModal && (
           <div
@@ -1320,7 +1328,10 @@ export default function QRCodeGenerator() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-8 shadow-2xl md:p-12"
+              className={cn(
+                'relative max-h-[85vh] w-full overflow-y-auto rounded-3xl bg-white p-8 shadow-2xl md:p-12',
+                legalModal === 'thirdparty' ? 'max-w-4xl' : 'max-w-2xl'
+              )}
             >
               <button
                 type="button"
@@ -1332,7 +1343,9 @@ export default function QRCodeGenerator() {
               </button>
 
               <div className="prose prose-slate max-w-none">
-                {legalModal === 'datenschutz' ? (
+                {legalModal === 'thirdparty' ? (
+                  <ThirdPartyNoticesContent />
+                ) : legalModal === 'datenschutz' ? (
                   <>
                     <h2 id="legal-dialog-title" className="mb-6 text-3xl font-bold">
                       Datenschutzerklärung
