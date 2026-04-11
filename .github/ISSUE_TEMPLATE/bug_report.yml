@@ -1,0 +1,38 @@
+name: Bug report
+description: Unerwartetes Verhalten oder Fehler melden
+labels: ['bug', 'triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke fürs Melden. Wenn möglich, **Browser + Version** und **Gerät** (Desktop/Mobil) angeben.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Kurzbeschreibung
+      description: Was ist schiefgelaufen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zur Reproduktion
+      description: 1. … 2. … 3. …
+      placeholder: |
+        1. Seite öffnen …
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Erwartetes Verhalten
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Version / Release (optional)
+      description: z. B. v1.1.0 oder Commit-Hash
+    validations:
+      required: false

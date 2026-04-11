@@ -1,0 +1,25 @@
+name: Feature request
+description: Idee oder Verbesserung vorschlagen
+labels: ['enhancement', 'triage']
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem oder Bedarf
+      description: Welches Problem soll gelöst werden? Für wen ist es relevant?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Gewünschte Lösung
+      description: Wie stellst du dir die Funktion vor?
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativen
+      description: Was hast du bereits in Betracht gezogen?
+    validations:
+      required: false

@@ -1,0 +1,59 @@
+# Erstellt bei Tag v*.*.* ein GitHub Release mit Build-Artefakt (statischer Export).
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Pack dist for self-hosting
+        run: |
+          (cd dist && zip -r "../qr-code-gen-web-${{ github.ref_name }}-dist.zip" .)
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: qr-code-gen-web-${{ github.ref_name }}-dist.zip
+          generate_release_notes: true
+          body: |
+            **Statischer Build** (`dist`) als ZIP: für eigenes Hosting entpacken und ausliefern.
+
+            Details zu Änderungen siehe [`CHANGELOG.md`](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md).
+
+            ### Verify (optional)
+
+            ```bash
+            npm ci
+            npm run lint && npm test && npm run build
+            ```
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}

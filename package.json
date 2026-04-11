@@ -1,8 +1,27 @@
 {
   "name": "qr-code-gen-web",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "QR Pro — markengerechte QR-Codes im Browser (Design, Logo, Export).",
+  "keywords": [
+    "qr-code",
+    "qr-code-generator",
+    "react",
+    "vite",
+    "typescript",
+    "wifi-qr",
+    "vcard",
+    "wpa-qr",
+    "logo-qr",
+    "branding",
+    "privacy",
+    "gdpr",
+    "client-side",
+    "static-site",
+    "open-source",
+    "tailwindcss",
+    "qr-code-styling"
+  ],
   "license": "MIT",
   "type": "module",
   "repository": {
