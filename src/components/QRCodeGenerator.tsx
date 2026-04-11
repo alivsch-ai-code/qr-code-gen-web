@@ -71,7 +71,8 @@ const INITIAL_OPTIONS: Options = {
     hideBackgroundDots: true,
     imageSize: 0.4,
     margin: 5,
-    crossOrigin: 'anonymous',
+    /** Data-URLs vom Upload: kein XHR-Refetch (würde oft fehlschlagen → weiße Vorschau). */
+    saveAsBlob: false,
   },
   dotsOptions: {
     color: '#000000',
@@ -299,21 +300,36 @@ export default function QRCodeGenerator() {
     if (!check.ok) return;
     if (isDownloading) return;
 
-    const downloadOptions = {
+    const downloadOptions: Options = {
       ...options,
       width: downloadSize,
       height: downloadSize,
       image: options.image,
+      imageOptions: {
+        ...options.imageOptions,
+        saveAsBlob: false,
+      },
     };
 
     const downloadQrCode = new QRCodeStyling(downloadOptions);
 
     setIsDownloading(true);
     try {
-      await downloadQrCode.download({
-        name: 'qr-pro-code',
-        extension: fileExtension,
-      });
+      const ext = fileExtension;
+      const raw = await downloadQrCode.getRawData(ext);
+      if (!raw || !(raw instanceof Blob)) {
+        console.error('Download: keine Bilddaten');
+        return;
+      }
+      const url = URL.createObjectURL(raw);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `qr-pro-code.${ext}`;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     } catch (error) {
       console.error('Download failed:', error);
     } finally {
