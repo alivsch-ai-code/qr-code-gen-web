@@ -98,7 +98,7 @@ export default function QRCodeGenerator() {
   const [downloadSize, setDownloadSize] = useState(1000);
   const [imageSize, setImageSize] = useState(0.4);
   const [imageMargin, setImageMargin] = useState(5);
-  const [showPrivacy, setShowPrivacy] = useState(false);
+  const [legalModal, setLegalModal] = useState<null | 'datenschutz' | 'impressum'>(null);
   const [cookiesAccepted, setCookiesAccepted] = useState(() => {
     if (typeof window !== 'undefined') {
       return localStorage.getItem('qr_pro_cookies') === 'true';
@@ -423,7 +423,7 @@ export default function QRCodeGenerator() {
           <div className="lg:col-span-7 space-y-6">
             <Card
               id="qr-inhalt"
-              className="overflow-hidden border border-slate-200/80 bg-white shadow-lg shadow-slate-200/35"
+              className="overflow-visible border border-slate-200/80 bg-white shadow-lg shadow-slate-200/35"
             >
               <CardHeader className="border-b border-slate-100 bg-white px-5 py-5 sm:px-6">
                 <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
@@ -439,32 +439,32 @@ export default function QRCodeGenerator() {
                 <Tabs value={contentTab} onValueChange={(v) => setContentTab(v as ContentTab)} className="w-full">
                   <TabsList
                     aria-label="Inhaltstyp für den QR-Code"
-                    className="mb-6 grid h-auto w-full grid-cols-4 gap-1 rounded-xl bg-slate-100/90 p-1"
+                    className="mb-6 grid min-h-[3.25rem] w-full grid-cols-4 items-center gap-1 overflow-visible rounded-xl bg-slate-100/90 px-1.5 py-1.5 shadow-none"
                   >
                     <TabsTrigger
                       value="url"
-                      className="flex flex-col gap-1 px-1.5 py-2.5 text-xs font-medium data-[state=active]:shadow-sm sm:flex-row sm:gap-2 sm:px-3 sm:text-sm"
+                      className="flex min-h-[2.75rem] flex-col gap-1 px-1.5 py-2 text-xs font-medium data-active:shadow-md sm:flex-row sm:gap-2 sm:px-3 sm:text-sm"
                     >
                       <Link className="size-4 shrink-0 opacity-70" aria-hidden />
                       <span>Link</span>
                     </TabsTrigger>
                     <TabsTrigger
                       value="text"
-                      className="flex flex-col gap-1 px-1.5 py-2.5 text-xs font-medium data-[state=active]:shadow-sm sm:flex-row sm:gap-2 sm:px-3 sm:text-sm"
+                      className="flex min-h-[2.75rem] flex-col gap-1 px-1.5 py-2 text-xs font-medium data-active:shadow-md sm:flex-row sm:gap-2 sm:px-3 sm:text-sm"
                     >
                       <Type className="size-4 shrink-0 opacity-70" aria-hidden />
                       <span>Text</span>
                     </TabsTrigger>
                     <TabsTrigger
                       value="wifi"
-                      className="flex flex-col gap-1 px-1.5 py-2.5 text-xs font-medium data-[state=active]:shadow-sm sm:flex-row sm:gap-2 sm:px-3 sm:text-sm"
+                      className="flex min-h-[2.75rem] flex-col gap-1 px-1.5 py-2 text-xs font-medium data-active:shadow-md sm:flex-row sm:gap-2 sm:px-3 sm:text-sm"
                     >
                       <Wifi className="size-4 shrink-0 opacity-70" aria-hidden />
                       <span>Wi‑Fi</span>
                     </TabsTrigger>
                     <TabsTrigger
                       value="vcard"
-                      className="flex flex-col gap-1 px-1.5 py-2.5 text-xs font-medium data-[state=active]:shadow-sm sm:flex-row sm:gap-2 sm:px-3 sm:text-sm"
+                      className="flex min-h-[2.75rem] flex-col gap-1 px-1.5 py-2 text-xs font-medium data-active:shadow-md sm:flex-row sm:gap-2 sm:px-3 sm:text-sm"
                     >
                       <User className="size-4 shrink-0 opacity-70" aria-hidden />
                       <span>vCard</span>
@@ -1256,17 +1256,17 @@ export default function QRCodeGenerator() {
         <div className="mb-4 flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm text-slate-500">
           <button
             type="button"
-            onClick={() => setShowPrivacy(true)}
+            onClick={() => setLegalModal('datenschutz')}
             className="rounded-sm underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline focus-visible:ring-2 focus-visible:ring-ring"
           >
             Datenschutz
           </button>
           <button
             type="button"
-            onClick={() => setShowPrivacy(true)}
+            onClick={() => setLegalModal('impressum')}
             className="rounded-sm underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline focus-visible:ring-2 focus-visible:ring-ring"
           >
-            Impressum &amp; DSGVO
+            Impressum
           </button>
         </div>
         <p className="text-slate-400 text-sm">&copy; {new Date().getFullYear()} QR Pro - Der moderne QR-Code Generator.</p>
@@ -1283,9 +1283,11 @@ export default function QRCodeGenerator() {
           >
             <Card className="border-none shadow-2xl bg-white/95 backdrop-blur-sm p-6">
               <div className="space-y-4">
-                <h3 className="font-bold text-slate-900">Datenschutz-Hinweis</h3>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  Wir nutzen Google Analytics, um unsere Website zu verbessern. Es werden keine persönlichen Daten von Ihren QR-Codes auf unseren Servern gespeichert.
+                <h3 className="font-bold text-slate-900">Hinweis zu Cookies &amp; Daten</h3>
+                <p className="text-sm leading-relaxed text-slate-600">
+                  QR Pro erzeugt Codes nur in Ihrem Browser. In dieser Version werden durch uns keine
+                  Analyse-Cookies gesetzt. Sie können diesen Hinweis dennoch bestätigen oder ohne Speicherung
+                  fortfahren — Details siehe Datenschutz.
                 </p>
                 <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">
                   <Button type="button" onClick={acceptCookies} className="flex-1">
@@ -1306,48 +1308,108 @@ export default function QRCodeGenerator() {
         )}
       </AnimatePresence>
 
-      {/* Privacy Modal */}
+      {/* Rechtliches: Datenschutz / Impressum */}
       <AnimatePresence>
-        {showPrivacy && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-            <motion.div 
+        {legalModal && (
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="legal-dialog-title"
+          >
+            <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-y-auto p-8 md:p-12 relative"
+              className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-8 shadow-2xl md:p-12"
             >
               <button
                 type="button"
-                onClick={() => setShowPrivacy(false)}
+                onClick={() => setLegalModal(null)}
                 className="absolute right-5 top-5 rounded-full p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label="Dialog schließen"
               >
                 <X className="size-5" aria-hidden />
               </button>
-              
+
               <div className="prose prose-slate max-w-none">
-                <h2 className="text-3xl font-bold mb-6">Datenschutzerklärung & DSGVO</h2>
-                <p className="text-slate-600 mb-4">
-                  Der Schutz Ihrer Daten ist uns wichtig. Diese Website ist ein reines Client-Side-Tool.
-                </p>
-                
-                <h3 className="text-xl font-semibold mt-8 mb-4">1. Datenverarbeitung</h3>
-                <p className="text-slate-600 mb-4">
-                  Alle QR-Codes werden direkt in Ihrem Browser generiert. Die von Ihnen eingegebenen Texte, URLs oder hochgeladenen Logos verlassen niemals Ihren Computer und werden nicht auf unseren Servern gespeichert.
-                </p>
+                {legalModal === 'datenschutz' ? (
+                  <>
+                    <h2 id="legal-dialog-title" className="mb-6 text-3xl font-bold">
+                      Datenschutzerklärung
+                    </h2>
+                    <p className="mb-4 text-slate-600">
+                      Der Schutz Ihrer Daten hat Priorität. QR Pro ist eine rein clientseitige Webanwendung:
+                      Eingaben und Bilder für QR-Codes werden in Ihrem Browser verarbeitet und von uns nicht auf
+                      Servern gespeichert oder ausgewertet.
+                    </p>
 
-                <h3 className="text-xl font-semibold mt-8 mb-4">2. Google Analytics</h3>
-                <p className="text-slate-600 mb-4">
-                  Wir nutzen Google Analytics zur statistischen Auswertung der Websitenutzung. Dabei werden anonymisierte Daten über Ihren Browsertyp, Ihr Betriebssystem und die besuchten Seiten erhoben.
-                </p>
+                    <h3 className="mb-4 mt-8 text-xl font-semibold">1. Verantwortliche Stelle</h3>
+                    <p className="mb-4 text-slate-600">
+                      Verantwortlich für diese Anwendung im Sinne der DSGVO ist der Betreiber der Website, unter
+                      der QR Pro erreichbar ist — siehe auch den Bereich „Impressum“. Bei einer rein statischen
+                      Bereitstellung (z. B. GitHub Pages) werden durch das Hosting ggf. technische
+                      Verbindungsdaten verarbeitet; dort gelten die Datenschutzhinweise des jeweiligen Anbieters.
+                    </p>
 
-                <h3 className="text-xl font-semibold mt-8 mb-4">3. Ihre Rechte</h3>
-                <p className="text-slate-600 mb-4">
-                  Sie haben das Recht auf Auskunft, Berichtigung oder Löschung Ihrer Daten. Da wir jedoch keine personenbezogenen Daten speichern, gibt es in der Regel keine Daten, die wir löschen könnten.
-                </p>
+                    <h3 className="mb-4 mt-8 text-xl font-semibold">2. Keine Verarbeitung der QR-Inhalte durch uns</h3>
+                    <p className="mb-4 text-slate-600">
+                      Texte, URLs, WLAN-Daten, vCard-Felder und hochgeladene Logos werden ausschließlich lokal in
+                      Ihrem Endgerät verwendet, um den QR-Code zu erzeugen. Eine Übermittlung dieser Inhalte an
+                      uns erfolgt nicht.
+                    </p>
+
+                    <h3 className="mb-4 mt-8 text-xl font-semibold">3. Cookies &amp; Analyse</h3>
+                    <p className="mb-4 text-slate-600">
+                      Die bereitgestellte Version setzt keine Analyse-Cookies durch QR Pro. Ein optionaler
+                      Hinweis-Banner dient der Transparenz; bei eigenem Hosting können Sie Analyse-Tools ergänzen
+                      — dann benötigen Sie eine Einwilligung und angepasste Texte.
+                    </p>
+
+                    <h3 className="mb-4 mt-8 text-xl font-semibold">4. Ihre Rechte</h3>
+                    <p className="mb-4 text-slate-600">
+                      Sie haben nach DSGVO Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung der
+                      Verarbeitung, Datenübertragbarkeit und Widerspruch, soweit eine Verarbeitung
+                      personenbezogener Daten durch uns stattfindet. Bei rein lokaler Nutzung von QR Pro fallen
+                      durch die App selbst in der Regel keine personenbezogenen Daten bei uns an.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <h2 id="legal-dialog-title" className="mb-6 text-3xl font-bold">
+                      Impressum
+                    </h2>
+                    <p className="mb-4 text-slate-600">
+                      Angaben gemäß § 5 DDG / Anbieterkennzeichnung — bitte für Ihr konkretes Deployment
+                      ausfüllen und hier im Code oder als Konfiguration hinterlegen.
+                    </p>
+
+                    <h3 className="mb-4 mt-8 text-xl font-semibold">Kontakt</h3>
+                    <p className="mb-4 text-slate-600">
+                      <strong>Name / Firma:</strong> [Bitte eintragen]
+                      <br />
+                      <strong>Anschrift:</strong> [Bitte eintragen]
+                      <br />
+                      <strong>E-Mail:</strong> [Bitte eintragen]
+                    </p>
+
+                    <h3 className="mb-4 mt-8 text-xl font-semibold">Haftung für Inhalte</h3>
+                    <p className="mb-4 text-slate-600">
+                      Die Inhalte dieser Anwendung werden mit Sorgfalt erstellt. Für die Richtigkeit der von
+                      Nutzerinnen und Nutzern erzeugten QR-Codes und der darin enthaltenen Daten ist jeweils die
+                      erzeugende Person verantwortlich.
+                    </p>
+
+                    <h3 className="mb-4 mt-8 text-xl font-semibold">Haftung für Links</h3>
+                    <p className="mb-4 text-slate-600">
+                      Dieses Angebot kann Verweise auf externe Websites enthalten (z. B. in Beispiel-URLs). Für
+                      deren Inhalte sind ausschließlich die Betreiber der verlinkten Seiten verantwortlich.
+                    </p>
+                  </>
+                )}
 
                 <div className="mt-12 border-t border-slate-100 pt-8 text-center">
-                  <Button type="button" onClick={() => setShowPrivacy(false)}>
+                  <Button type="button" onClick={() => setLegalModal(null)}>
                     Schließen
                   </Button>
                 </div>
