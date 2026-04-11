@@ -913,33 +913,33 @@ export default function QRCodeGenerator() {
                   <AccordionContent className="px-6 pb-6 pt-2">
                     <div className="space-y-6">
                       <div
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            logoInputRef.current?.click();
-                          }
-                        }}
                         onDragOver={onLogoDragOver}
                         onDragLeave={onLogoDragLeave}
                         onDrop={onLogoDrop}
                         className={cn(
-                          'group relative flex w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed bg-gradient-to-b from-white to-slate-50/80 px-6 py-10 transition-all',
+                          'group relative flex min-h-[11rem] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed bg-gradient-to-b from-white to-slate-50/80 px-6 py-10 transition-all',
                           logoDropActive
                             ? 'border-primary bg-primary/5 shadow-[0_0_0_4px_rgba(0,0,0,0.04)]'
                             : 'border-slate-200 hover:border-slate-300 hover:shadow-md'
                         )}
-                        onClick={() => logoInputRef.current?.click()}
                       >
+                        {/* Native <label for> statt div.onClick + ref.click(): iOS/Safari erlaubt den Datei-Dialog oft nur bei direkter Kopplung ans file-Input. */}
+                        <input
+                          id="qr-logo-upload"
+                          ref={logoInputRef}
+                          type="file"
+                          className="sr-only"
+                          accept="image/*"
+                          onChange={handleImageUpload}
+                        />
                         <div
                           aria-hidden
-                          className="pointer-events-none absolute inset-0 opacity-[0.35]"
+                          className="pointer-events-none absolute inset-0 z-0 opacity-[0.35]"
                           style={{
                             backgroundImage: `url("data:image/svg+xml,%3Csvg width='20' height='20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h10v10H0zm10 10h10v10H10z' fill='%23e2e8f0' fill-opacity='.9'/%3E%3C/svg%3E")`,
                           }}
                         />
-                        <div className="relative flex flex-col items-center text-center">
+                        <div className="pointer-events-none relative z-0 flex flex-col items-center text-center">
                           <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-inner ring-1 ring-primary/15">
                             <Upload className="size-7" strokeWidth={1.75} />
                           </div>
@@ -947,16 +947,15 @@ export default function QRCodeGenerator() {
                             Logo oder Foto hierher ziehen
                           </p>
                           <p className="mt-1 max-w-sm text-sm text-slate-500">
-                            oder klicken — PNG, JPG, WebP, SVG. Quadratische Logos mit transparentem Hintergrund wirken am saubersten.
+                            oder tippen — PNG, JPG, WebP, SVG. Quadratische Logos mit transparentem Hintergrund wirken am saubersten.
                           </p>
                         </div>
-                        <input
-                          ref={logoInputRef}
-                          type="file"
-                          className="sr-only"
-                          accept="image/*"
-                          onChange={handleImageUpload}
-                        />
+                        <label
+                          htmlFor="qr-logo-upload"
+                          className="absolute inset-0 z-10 cursor-pointer rounded-2xl"
+                        >
+                          <span className="sr-only">Logo oder Foto auswählen</span>
+                        </label>
                       </div>
 
                       <div className="rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50/90 to-white px-4 py-3">
