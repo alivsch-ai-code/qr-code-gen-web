@@ -31,12 +31,12 @@ const INITIAL_OPTIONS: Options = {
   qrOptions: {
     typeNumber: 0 as TypeNumber,
     mode: 'Byte' as Mode,
-    errorCorrectionLevel: 'Q' as ErrorCorrectionLevel
+    errorCorrectionLevel: 'H' as ErrorCorrectionLevel
   },
   imageOptions: {
     hideBackgroundDots: true,
     imageSize: 0.4,
-    margin: 0,
+    margin: 5,
     crossOrigin: 'anonymous',
   },
   dotsOptions: {
@@ -69,7 +69,25 @@ export default function QRCodeGenerator() {
   });
   
   const qrRef = useRef<HTMLDivElement>(null);
+  const miniQrRef = useRef<HTMLDivElement>(null);
   const qrCode = useRef<QRCodeStyling | null>(null);
+  const miniQrCode = useRef<QRCodeStyling | null>(null);
+  const updateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [showMiniPreview, setShowMiniPreview] = useState(false);
+
+  // Monitor scroll to show/hide mini preview
+  useEffect(() => {
+    const handleScroll = () => {
+      if (qrRef.current) {
+        const rect = qrRef.current.getBoundingClientRect();
+        // Show mini preview if the main QR code is mostly out of view
+        setShowMiniPreview(rect.bottom < 100);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Initialize GA if already accepted
   useEffect(() => {
@@ -91,17 +109,43 @@ export default function QRCodeGenerator() {
       qrRef.current.innerHTML = ''; // Clear container
       qrCode.current.append(qrRef.current);
     }
+
+    // Initialize Mini QR Code
+    miniQrCode.current = new QRCodeStyling({
+      ...options,
+      width: 150,
+      height: 150,
+    });
+    if (miniQrRef.current) {
+      miniQrRef.current.innerHTML = '';
+      miniQrCode.current.append(miniQrRef.current);
+    }
     
     // Cleanup
     return () => {
       if (qrRef.current) qrRef.current.innerHTML = '';
+      if (miniQrRef.current) miniQrRef.current.innerHTML = '';
+      if (updateTimeoutRef.current) clearTimeout(updateTimeoutRef.current);
     };
   }, []);
 
   useEffect(() => {
     if (qrCode.current) {
-      // Deep clone options to ensure update triggers correctly
-      qrCode.current.update(options);
+      // Debounce the update to keep the UI responsive, especially for sliders
+      if (updateTimeoutRef.current) clearTimeout(updateTimeoutRef.current);
+      
+      updateTimeoutRef.current = setTimeout(() => {
+        if (qrCode.current) {
+          qrCode.current.update(options);
+        }
+        if (miniQrCode.current) {
+          miniQrCode.current.update({
+            ...options,
+            width: 150,
+            height: 150,
+          });
+        }
+      }, 16); // ~1 frame delay
     }
   }, [options]);
 
@@ -161,7 +205,7 @@ export default function QRCodeGenerator() {
     setOptions(prev => ({ ...prev, data: e.target.value }));
   };
 
-  const handleOptionChange = (key: string, value: any) => {
+  const handleOptionChange = React.useCallback((key: string, value: any) => {
     setOptions(prev => {
       const keys = key.split('.');
       if (keys.length === 1) {
@@ -177,7 +221,7 @@ export default function QRCodeGenerator() {
         }
       };
     });
-  };
+  }, []);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -214,6 +258,30 @@ export default function QRCodeGenerator() {
 
   return (
     <div className="min-h-screen bg-slate-50/50 p-4 md:p-8 lg:p-12">
+      {/* Floating Mini Preview */}
+      <AnimatePresence>
+        {showMiniPreview && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8, x: 20 }}
+            animate={{ opacity: 1, scale: 1, x: 0 }}
+            exit={{ opacity: 0, scale: 0.8, x: 20 }}
+            className="fixed bottom-6 right-6 z-50 hidden md:block"
+          >
+            <div className="bg-white p-3 rounded-2xl shadow-2xl border border-slate-200 group">
+              <div className="relative">
+                <div ref={miniQrRef} className="rounded-lg overflow-hidden" />
+                <div className="absolute -top-2 -right-2 bg-primary text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">
+                  Live
+                </div>
+              </div>
+              <div className="mt-2 text-center">
+                <p className="text-[10px] text-slate-400 font-medium">Vorschau</p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="max-w-7xl mx-auto">
         <header className="mb-12 text-center">
           <motion.h1 
@@ -562,10 +630,16 @@ export default function QRCodeGenerator() {
                             <p className="mb-2 text-sm text-slate-500">
                               <span className="font-semibold">Klicken zum Hochladen</span> oder Drag & Drop
                             </p>
-                            <p className="text-xs text-slate-400">PNG, JPG oder SVG (Empfohlen: Quadratisch)</p>
+                            <p className="text-xs text-slate-400">PNG, JPG oder SVG (Empfohlen: Quadratisch & Transparent)</p>
                           </div>
                           <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} />
                         </label>
+                      </div>
+
+                      <div className="p-3 bg-amber-50 border border-amber-100 rounded-lg">
+                        <p className="text-[11px] text-amber-700 leading-relaxed">
+                          <strong>Pro-Tipp:</strong> Für das beste Ergebnis nutzen Sie ein <strong>quadratisches Foto</strong> oder ein Logo mit <strong>transparentem Hintergrund</strong>.
+                        </p>
                       </div>
 
                       {options.image && (
@@ -604,6 +678,21 @@ export default function QRCodeGenerator() {
                               onValueChange={(vals) => handleOptionChange('imageOptions.imageSize', vals[0])}
                             />
                           </div>
+
+                          <div className="space-y-3">
+                            <div className="flex justify-between">
+                              <Label>Logo-Abstand (Padding)</Label>
+                              <span className="text-xs font-mono text-slate-500">{options.imageOptions?.margin || 0}px</span>
+                            </div>
+                            <Slider 
+                              value={[options.imageOptions?.margin || 0]} 
+                              min={0} 
+                              max={20} 
+                              step={1}
+                              onValueChange={(vals) => handleOptionChange('imageOptions.margin', vals[0])}
+                            />
+                            <p className="text-[10px] text-slate-400">Erzeugt einen sauberen weißen Rahmen um Ihr Foto.</p>
+                          </div>
                         </motion.div>
                       )}
                     </div>
@@ -637,6 +726,24 @@ export default function QRCodeGenerator() {
                             <SelectItem value="png">PNG (Standard)</SelectItem>
                             <SelectItem value="jpeg">JPEG</SelectItem>
                             <SelectItem value="svg">SVG (Vektor)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div className="space-y-3">
+                        <Label>Fehlerkorrektur (Wichtig bei Fotos!)</Label>
+                        <Select 
+                          value={options.qrOptions?.errorCorrectionLevel} 
+                          onValueChange={(v) => handleOptionChange('qrOptions.errorCorrectionLevel', v)}
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="L">Niedrig (7%)</SelectItem>
+                            <SelectItem value="M">Mittel (15%)</SelectItem>
+                            <SelectItem value="Q">Quartil (25%)</SelectItem>
+                            <SelectItem value="H">Hoch (30% - Beste für Logos)</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
