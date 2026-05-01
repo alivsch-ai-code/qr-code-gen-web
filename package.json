@@ -43,7 +43,7 @@
     "licenses:report": "npx --yes license-checker@25.0.1 --production --excludePrivatePackages --csv > docs/licenses-production.csv"
   },
   "dependencies": {
-    "@base-ui/react": "^1.3.0",
+    "@base-ui/react": "^1.4.1",
     "@fontsource-variable/geist": "^5.2.8",
     "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-react": "^5.0.4",
