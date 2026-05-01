@@ -40,7 +40,7 @@ jobs:
           (cd dist && zip -r "../qr-code-gen-web-${{ github.ref_name }}-dist.zip" .)
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: qr-code-gen-web-${{ github.ref_name }}-dist.zip
           generate_release_notes: true
